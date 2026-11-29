@@ -188,7 +188,10 @@ export const CURSOS: Curso[] = [
         id: 'tecnoloxia',
         nombre: 'Tecnoloxía e Dixitalización',
         icono: '🤖',
-        lecciones: [{ id: 'electricidad', titulo: 'Tema 1 · Electricidad', resumen: 'Ejercicios y problemas: carga e intensidad, ley de Ohm, resistencia de un hilo, serie y paralelo, y esquemas.' }],
+        lecciones: [
+          { id: 'electricidad', titulo: 'Tema 1 · Electricidad', resumen: 'Ejercicios y problemas: carga e intensidad, ley de Ohm, resistencia de un hilo, serie y paralelo, y esquemas.' },
+          { id: 'tecno2', titulo: 'Global 1.ª evaluación', resumen: 'El parcial resuelto como la profesora, el vocabulario en inglés, la teoría y el simulacro del global.', apuntes: 'apuntes/tecnologia-global1.pdf' },
+        ],
       },
       {
         id: 'musica',

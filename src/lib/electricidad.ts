@@ -71,7 +71,7 @@ export interface Elemento {
   nombre: string
   r: number
   /** Cómo se dibuja; por defecto, una resistencia. */
-  tipo?: 'resistencia' | 'lampara'
+  tipo?: 'resistencia' | 'lampara' | 'motor'
   /** Es la equivalente de un grupo ya simplificado. */
   equivalente?: boolean
 }
@@ -163,3 +163,184 @@ export const elementos = (c: Circuito): Elemento[] => (esElemento(c) ? [c] : hij
 
 /** Pilas iguales: en serie se suman sus tensiones; en paralelo, la tensión es la de una sola. */
 export const pilas = (n: number, V: number, como: 'serie' | 'paralelo') => limpia(como === 'serie' ? n * V : V)
+
+// ——— Problemas de examen, resueltos como en la solución del parcial ———
+// Circuitos en serie (con resistencias sueltas o grupos en paralelo) o en paralelo. Cada renglón se escribe como lo
+// escribe la profesora: 1/R1,2 con fracciones de común denominador, RTOT, ITOT = VTOT / RTOT, «I1,2 = I3 = ITOT» en
+// serie, V = R · I, «V1 = V2 = V1,2» en paralelo e I = V / R.
+
+/** Lo que pide cada apartado: la resistencia total, la intensidad total, el voltaje total, voltajes o una intensidad. */
+export type Pide = 'R' | 'Itot' | 'Vtot' | { V: string[] } | { I: string }
+
+export interface ProbExamen {
+  c: Circuito
+  /** Voltaje del generador, si se da. */
+  V?: number
+  /** Intensidad total, si se da. */
+  I?: number
+  pide: Pide[]
+}
+
+export interface Renglon {
+  /** Apartado (desde 0) en el que se escribe por primera vez. */
+  apartado: number
+  titulo: string
+  /** El renglón tal y como se escribe en el examen. */
+  linea: string
+  /** Para preguntarlo: lo que se pregunta y su valor, o la opción buena y las malas. */
+  pregunta: string
+  valor?: number
+  unidad?: string
+  correcta?: string
+  otras?: string[]
+  /** Es la respuesta de un apartado (en la solución va recuadrada). */
+  resultado?: boolean
+}
+
+const indice = (nombre: string) => nombre.replace(/^R/, '')
+const nombreGrupo = (g: Circuito) => `R${elementos(g)
+  .map((e) => indice(e.nombre))
+  .join(',')}`
+const conU = (x: number, u: string) => `${num(x)} ${u}`
+const mcd = (a: number, b: number): number => (b === 0 ? a : mcd(b, a % b))
+const mcm = (a: number, b: number) => (a * b) / mcd(a, b)
+
+/** «1/R1,2 = 1/R1 + 1/R2 = 1/15 + 1/10 = 2/30 + 3/30 = 5/30 → R1,2 = 30/5 = 6 Ω». */
+export function lineaParalelo(g: Circuito, nombre = nombreGrupo(g)): string {
+  const hs = hijos(g) as Elemento[]
+  const inicio = `1/${nombre} = ${hs.map((h) => `1/${h.nombre}`).join(' + ')} = ${hs.map((h) => `1/${num(h.r)}`).join(' + ')}`
+  if (!hs.every((h) => Number.isInteger(h.r))) return `${inicio} → ${nombre} = ${conU(req(g), 'Ω')}`
+  const d = hs.reduce((m, h) => mcm(m, h.r), 1)
+  const ns = hs.map((h) => d / h.r)
+  const s = ns.reduce((a, b) => a + b, 0)
+  const comun = hs.every((h) => h.r === d) ? '' : ` = ${ns.map((x) => `${x}/${d}`).join(' + ')}`
+  return `${inicio}${comun} = ${s}/${d} → ${nombre} = ${d}/${s} = ${conU(req(g), 'Ω')}`
+}
+
+/** Resuelve un problema de examen renglón a renglón. */
+export function resolverExamen(p: ProbExamen): Renglon[] {
+  const { c } = p
+  const partes: Circuito[] = !esElemento(c) && 'serie' in c ? c.serie : [c]
+  for (const x of partes) if (!esElemento(x) && !hijos(x).every(esElemento)) throw new Error('Circuito demasiado complicado para resolverExamen')
+  const total = req(c)
+  const Vtot = p.V ?? limpia(p.I! * total)
+  const Itot = p.I ?? limpia(p.V! / total)
+  const reparto = repartir(c, Vtot)
+  const nombreParte = (x: Circuito) => (esElemento(x) ? x.nombre : partes.length === 1 ? 'RTOT' : nombreGrupo(x))
+  const iParte = (x: Circuito) => `I${indice(nombreParte(x))}`
+  const vParte = (x: Circuito) => `V${indice(nombreParte(x))}`
+  const out: Renglon[] = []
+  const hechos = new Map<string, Renglon>()
+  let ap = 0
+  const pon = (clave: string, r: Omit<Renglon, 'apartado'>) => {
+    if (!hechos.has(clave)) {
+      const x = { apartado: ap, ...r }
+      hechos.set(clave, x)
+      out.push(x)
+    }
+  }
+  const marca = (clave: string) => {
+    const r = hechos.get(clave)
+    if (r) r.resultado = true
+  }
+
+  const grupo = (x: Circuito) => {
+    if (esElemento(x)) return
+    const n = nombreParte(x)
+    pon(`g:${n}`, { titulo: `Resistencia ${n} (en paralelo)`, linea: lineaParalelo(x, n), pregunta: `Suma los inversos. ¿Cuánto vale ${n}?`, valor: req(x), unidad: 'Ω' })
+  }
+  const R = () => {
+    if (esElemento(c) && p.V !== undefined && p.I !== undefined) {
+      pon('R', { titulo: 'Ley de Ohm', linea: `I = V / R → R = V / I = ${num(p.V)} / ${num(p.I)} = ${conU(total, 'Ω')}`, pregunta: `R = V / I = ${num(p.V)} / ${num(p.I)} = ?`, valor: total, unidad: 'Ω' })
+      return
+    }
+    partes.forEach(grupo)
+    if (partes.length > 1)
+      pon('R', {
+        titulo: 'Resistencia total (en serie, se suman)',
+        linea: `RTOT = ${partes.map(nombreParte).join(' + ')} = ${partes.map((x) => num(req(x))).join(' + ')} = ${conU(total, 'Ω')}`,
+        pregunta: `RTOT = ${partes.map((x) => num(req(x))).join(' + ')} = ?`,
+        valor: total,
+        unidad: 'Ω',
+      })
+    else hechos.set('R', hechos.get(`g:RTOT`)!)
+  }
+  const I = () => {
+    if (p.I !== undefined) return
+    R()
+    pon('Itot', { titulo: 'Intensidad total (ley de Ohm)', linea: `ITOT = VTOT / RTOT = ${num(Vtot)} / ${num(total)} = ${conU(Itot, 'A')}`, pregunta: `ITOT = VTOT / RTOT = ${num(Vtot)} / ${num(total)} = ?`, valor: Itot, unidad: 'A' })
+  }
+  const V = () => {
+    if (p.V !== undefined) return
+    R()
+    pon('Vtot', { titulo: 'Voltaje total (ley de Ohm)', linea: `VTOT = ITOT · RTOT = ${num(Itot)} · ${num(total)} = ${conU(Vtot, 'V')}`, pregunta: `VTOT = ITOT · RTOT = ${num(Itot)} · ${num(total)} = ?`, valor: Vtot, unidad: 'V' })
+  }
+  /** En serie, todas las partes llevan la intensidad total. */
+  const Iserie = () => {
+    I()
+    if (partes.length === 1) return
+    const nombres = partes.map(iParte)
+    const buena = `${nombres.join(' = ')} = ITOT = ${conU(Itot, 'A')}`
+    pon('Iserie', {
+      titulo: 'En serie, la misma intensidad',
+      linea: buena,
+      pregunta: `${partes.map(nombreParte).join(' y ')} están en serie. ¿Qué intensidad pasa por cada una?`,
+      correcta: buena,
+      otras: [`Se reparte: ${conU(limpia(Itot / partes.length), 'A')} cada una`, `Cada una, VTOT / R: ${nombres[0]} = ${conU(limpia(Vtot / req(partes[0])), 'A')}`],
+    })
+  }
+  const Vp = (x: Circuito) => {
+    if (partes.length === 1) return V()
+    Iserie()
+    grupo(x)
+    const n = nombreParte(x)
+    const v = limpia(Itot * req(x))
+    pon(`Vp:${n}`, { titulo: `Voltaje en ${n} (ley de Ohm)`, linea: `${vParte(x)} = ${n} · ${iParte(x)} = ${num(req(x))} · ${num(Itot)} = ${conU(v, 'V')}`, pregunta: `${vParte(x)} = ${n} · ${iParte(x)} = ${num(req(x))} · ${num(Itot)} = ?`, valor: v, unidad: 'V' })
+  }
+  const parteDe = (nombre: string) => {
+    const x = partes.find((y) => elementos(y).some((e) => e.nombre === nombre))
+    if (!x) throw new Error(`No hay ${nombre} en el circuito`)
+    return x
+  }
+  /** Voltaje de una resistencia: si va suelta en serie, V = R · I; si está en un grupo en paralelo, el del grupo. */
+  const Ve = (nombre: string) => {
+    const x = parteDe(nombre)
+    Vp(x)
+    if (esElemento(x)) return `Vp:${nombre}`
+    const v = partes.length === 1 ? Vtot : limpia(Itot * req(x))
+    const nombres = elementos(x).map((e) => `V${indice(e.nombre)}`)
+    const de = partes.length === 1 ? 'VTOT' : vParte(x)
+    const buena = `${nombres.join(' = ')} = ${de} = ${conU(v, 'V')}`
+    pon(`Vg:${nombreParte(x)}`, {
+      titulo: 'En paralelo, el mismo voltaje',
+      linea: buena,
+      pregunta: `${elementos(x)
+        .map((e) => e.nombre)
+        .join(', ')} están en paralelo. ¿Qué voltaje tiene cada una?`,
+      correcta: buena,
+      otras: [...new Set([`Se reparte: ${conU(limpia(v / nombres.length), 'V')} cada una`, ...(partes.length > 1 ? [`${nombres.join(' = ')} = VTOT = ${conU(Vtot, 'V')}`] : [])])].filter((o) => o !== buena),
+    })
+    return `Vg:${nombreParte(x)}`
+  }
+  const Ie = (nombre: string) => {
+    const x = parteDe(nombre)
+    if (esElemento(x)) {
+      Iserie()
+      return partes.length === 1 ? 'Itot' : 'Iserie'
+    }
+    Ve(nombre)
+    const e = reparto.find((y) => y.nombre === nombre)!
+    pon(`Ie:${nombre}`, { titulo: `Intensidad por ${nombre} (ley de Ohm)`, linea: `I${indice(nombre)} = V${indice(nombre)} / ${nombre} = ${num(e.V)} / ${num(e.r)} = ${conU(e.I, 'A')}`, pregunta: `I${indice(nombre)} = V${indice(nombre)} / ${nombre} = ${num(e.V)} / ${num(e.r)} = ?`, valor: e.I, unidad: 'A' })
+    return `Ie:${nombre}`
+  }
+
+  for (const [i, q] of p.pide.entries()) {
+    ap = i
+    if (q === 'R') (R(), marca('R'))
+    else if (q === 'Itot') (I(), marca('Itot'))
+    else if (q === 'Vtot') (V(), marca('Vtot'))
+    else if ('V' in q) q.V.forEach((n) => marca(Ve(n)))
+    else marca(Ie(q.I))
+  }
+  return out
+}

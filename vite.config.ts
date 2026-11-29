@@ -69,7 +69,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icono.svg', 'alumnos/*'],
       // La música no se guarda para usar sin conexión (pesa mucho) y sus créditos se abren tal cual.
-      workbox: { navigateFallbackDenylist: [/^\/musica\//, /^\/apuntes\//] },
+      // El programa ya pasa de los 2 MB que guarda por defecto para usar sin conexión.
+      workbox: { navigateFallbackDenylist: [/^\/musica\//, /^\/apuntes\//], maximumFileSizeToCacheInBytes: 4 * 1024 * 1024 },
       manifest: {
         name: 'Eón',
         short_name: 'Eón',

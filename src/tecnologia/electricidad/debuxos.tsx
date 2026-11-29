@@ -43,10 +43,21 @@ function trozo(c: Circuito, x: number, y: number, resalta: Set<Circuito>, conVal
           <path d={`M${cx - 9} ${y - 9} L${cx + 9} ${y + 9} M${cx + 9} ${y - 9} L${cx - 9} ${y + 9}`} stroke={TINTA} strokeWidth={2} />
         </g>,
       )
+    else if (c.tipo === 'motor')
+      out.push(
+        <g key={`m${k}`}>
+          <line x1={cx - 20} y1={y} x2={cx - 15} y2={y} stroke={TINTA} strokeWidth={2} />
+          <line x1={cx + 15} y1={y} x2={cx + 20} y2={y} stroke={TINTA} strokeWidth={2} />
+          <circle cx={cx} cy={y} r={15} fill="#fff" stroke={TINTA} strokeWidth={2} />
+          <text x={cx} y={y + 6} textAnchor="middle" fontSize={17} fontWeight={800} fill={TINTA}>
+            M
+          </text>
+        </g>,
+      )
     else out.push(<rect key={`z${k}`} x={cx - 20} y={y - 8} width={40} height={16} rx={2} fill={c.equivalente ? '#ddd6fe' : '#fff'} stroke={c.equivalente ? '#7c3aed' : TINTA} strokeWidth={2} />)
     out.push(
       <text key={`t${k}`} x={cx} y={y - 16} textAnchor="middle" fontSize={14} fontWeight={800} fill={c.equivalente ? '#6d28d9' : TINTA}>
-        {conValores ? `${c.nombre} = ${num(c.r)} Ω` : c.nombre}
+        {c.tipo === 'motor' ? '' : conValores ? `${c.nombre} = ${num(c.r)} Ω` : c.nombre}
       </text>,
     )
     return out
@@ -90,7 +101,24 @@ function trozo(c: Circuito, x: number, y: number, resalta: Set<Circuito>, conVal
  * El esquema completo: el circuito arriba y el generador abajo cerrando el circuito. `resalta`: grupos que se
  * marcan con un recuadro (el que se va a simplificar). `V`: la tensión del generador, si se conoce.
  */
-export function Esquema({ c, resalta = [], V, conValores = true, max = 560, interruptor }: { c: Circuito; resalta?: Circuito[]; V?: number; conValores?: boolean; max?: number; interruptor?: boolean }) {
+export function Esquema({
+  c,
+  resalta = [],
+  V,
+  conValores = true,
+  max = 560,
+  interruptor,
+  rotulo,
+}: {
+  c: Circuito
+  resalta?: Circuito[]
+  V?: number
+  conValores?: boolean
+  max?: number
+  interruptor?: boolean
+  /** Lo que se escribe debajo del generador si no es solo su voltaje (por ejemplo «ITOTAL = 10 A»). */
+  rotulo?: string
+}) {
   const { w, h } = medida(c)
   const pad = 26
   const W = Math.max(w, 200) + 2 * pad
@@ -119,7 +147,7 @@ export function Esquema({ c, resalta = [], V, conValores = true, max = 560, inte
         +
       </text>
       <text x={xm} y={yBot + 34} fontSize={15} fontWeight={800} fill={TINTA} textAnchor="middle">
-        {V !== undefined ? `${num(V)} V` : 'Generador'}
+        {rotulo ?? (V !== undefined ? `V = ${num(V)} V` : 'Generador')}
       </text>
     </svg>
   )
