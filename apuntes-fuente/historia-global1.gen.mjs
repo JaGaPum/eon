@@ -1,6 +1,7 @@
 // Genera «historia-global1.html»: apuntamentos para o global de Xeografía e Historia (1.ª avaliación).
-// Toma os do parcial (Roma + tema 1, «historia-parcial1.html») e engade o tema 2 (feudalismo, sociedade estamental,
-// románico e Camiño de Santiago) co mesmo contido da web (src/historia/tema2/) e os mesmos debuxos.
+// Segundo o profesor, no global só entran o Islam (do tema 1) e o feudalismo (do tema 2, coa sociedade estamental).
+// O Islam tómase tal cal dos apuntamentos do parcial («historia-parcial1.html»); o feudalismo, co mesmo contido da web
+// (src/historia/tema2/) e a mesma pirámide feudal.
 // Uso, dende a raíz do repositorio: node apuntes-fuente/historia-global1.gen.mjs
 import { readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'vite'
@@ -12,24 +13,23 @@ const D = await server.ssrLoadModule('/src/historia/tema2/debuxos.tsx')
 await server.close()
 
 const debuxo = (C, ancho) => `<div class="dib" style="max-width:${ancho}mm;margin:0 auto">${renderToStaticMarkup(createElement(C, {}))}</div>`
-
-let html = readFileSync(new URL('./historia-parcial1.html', import.meta.url), 'utf8')
-const cambia = (de, a) => {
-  if (!html.includes(de)) throw new Error(`Non atopo: ${de.slice(0, 60)}`)
-  html = html.replace(de, a)
+const parcial = readFileSync(new URL('./historia-parcial1.html', import.meta.url), 'utf8')
+const anaco = (desde, ata) => {
+  const i = parcial.indexOf(desde)
+  const j = parcial.indexOf(ata, i)
+  if (i < 0 || j < 0) throw new Error(`Non atopo: ${i < 0 ? desde : ata}`)
+  return parcial.slice(i, j)
 }
 
-cambia('h2.medievo { background: #1d4ed8; }', 'h2.medievo { background: #1d4ed8; }\n  h2.feudal { background: #047857; }\n  .dib svg { max-height: 62mm; }\n  .xunto { break-inside: avoid; }')
-cambia('<title>Apuntamentos Xeografía e Historia</title>', '<title>Apuntamentos Xeografía e Historia · Global</title>')
-cambia(/<h1>[^<]*<\/h1>/.exec(html)[0], '<h1>Xeografía e Historia · Global 1.ª avaliación</h1>')
-cambia(
-  /<p class="sub">[\s\S]*?<\/p>/.exec(html)[0],
-  '<p class="sub">Roma, tema 1 (Bizancio, o Islam e o Imperio carolinxio) e tema 2 (o feudalismo, a sociedade estamental, o románico e o Camiño de Santiago). Feito a partir dos apuntamentos, presentacións e documentos do profesor. Exame: martes 1 de decembro, de 9:20 a 10:40.</p>',
-)
-
+const cabeza = anaco('<!doctype html>', '<body>')
+  .replace('h2.medievo { background: #1d4ed8; }', 'h2.medievo { background: #1d4ed8; }\n  h2.feudal { background: #047857; }\n  .xunto { break-inside: avoid; }')
+  .replace('<title>Apuntamentos Xeografía e Historia</title>', '<title>Apuntamentos Xeografía e Historia · Global</title>')
+const ISLAM = anaco('<h2 class="medievo">TEMA 1 · 2. O Islam: orixe e doutrina</h2>', '<h2 class="medievo">TEMA 1 · 4. O Imperio carolinxio</h2>')
+  .replace('TEMA 1 · 2. O Islam: orixe e doutrina', 'O ISLAM · 1. Orixe e doutrina')
+  .replace('TEMA 1 · 3. O Islam: economía, sociedade e cultura', 'O ISLAM · 2. Economía, sociedade e cultura')
 const TEMA2 = `
-<!-- ======================= TEMA 2 ======================= -->
-<h2 class="feudal salto">TEMA 2 · 1. O sistema feudal</h2>
+<!-- ======================= O FEUDALISMO ======================= -->
+<h2 class="feudal salto">O FEUDALISMO · 1. O sistema feudal</h2>
 <h3>Os antecedentes: a crise de Roma</h3>
 <p>O feudalismo ten as súas raíces na <b>crise do Imperio romano</b>, que provocou crise económica e inestabilidade política:</p>
 <table>
@@ -61,7 +61,7 @@ const TEMA2 = `
 <div class="truco">💡 <b>Investidura</b> = o vasalo <b>recibe</b> (o feudo). <b>Homenaxe</b> = o vasalo <b>xura</b> (fidelidade).</div>
 <p><b>Feudalismo:</b> o <b>sistema político, social e económico</b> baseado nas <b>relacións de vasalaxe</b>, que domina Europa durante boa parte da Idade Media. O rei é o señor supremo, pero dá feudos aos seus vasalos, e eses nobres fan o mesmo con outros de menor rango: así se forma a <b>pirámide feudal</b>.</p>
 
-<h2 class="feudal">TEMA 2 · 2. A sociedade estamental</h2>
+<h2 class="feudal">O FEUDALISMO · 2. A sociedade estamental</h2>
 <div class="grid g2 xunto">
   <div>
     <p>A sociedade feudal é <b>desigual por lei</b>. Divídese en <b>estamentos</b>: grupos <b>pechados</b> aos que se pertence <b>por nacemento</b>.</p>
@@ -90,97 +90,40 @@ const TEMA2 = `
     <li>Abaixo de todo, os <b>marxinados</b>: pobres, enfermos, orfos… Vivían da caridade e da esmola.</li></ul></div>
 </div>
 
-<h2 class="feudal">TEMA 2 · 3. A arte románica</h2>
-<ul>
-  <li>Desenvólvese nos séculos <span class="data">XI – XII</span>.</li>
-  <li>Inspírase na arte de Roma e toma elementos bizantinos e carolinxios.</li>
-  <li>O gran modelo é a <b>abadía de Cluny</b> (Francia), dende onde se estende por Europa.</li>
-  <li>Arte <b>relixiosa</b> (igrexas e mosteiros): o triunfo do cristianismo en Europa.</li>
-</ul>
-<div class="truco">💡 As igrexas románicas son «<b>biblias de pedra</b>»: como a maioría da xente non sabía ler, as esculturas e pinturas contaban a fe en imaxes.</div>
-<div class="grid g2 xunto">
-  <div>
-    <h3>🏛️ Arquitectura (o máis importante)</h3>
-    <ul>
-      <li><b>Pedra</b>, <b>muros grosos</b> e <b>ventás estreitas</b>: pouca luz, para o recollemento.</li>
-      <li><b>Contrafortes</b> por fóra, para soster os muros.</li>
-      <li>Plantas: <b>cruz latina</b> (a máis usada), cruz grega e basilical.</li>
-      <li>Exemplo: San Martín de Frómista. Igrexa de peregrinación: <b>Santiago de Compostela</b>.</li>
-    </ul>
-  </div>
-  ${debuxo(D.IgrexaRomanica, 72)}
-</div>
-<div class="grid g2 xunto">
-  ${debuxo(D.PlantaCruzLatina, 72)}
-  <div>
-    <h3>A planta de cruz latina</h3>
-    <p>Vista dende arriba, a igrexa ten forma de cruz cun brazo longo (a <b>nave</b>) e un curto (o <b>cruceiro</b>).</p>
-    <p><b>Igrexas de peregrinación</b> (como a de Santiago): máis grandes, con naves laterais e un <b>deambulatorio</b> arredor da ábsida, para que os peregrinos puidesen camiñar e ver as reliquias sen interromper a misa.</p>
-  </div>
-</div>
-<div class="grid g2 xunto">
-  <div class="caixa"><h4>🗿 Escultura</h4>Sobre todo en <b>portadas</b> e <b>capiteis</b>, de pedra, marfil ou madeira. Figuras <b>desproporcionadas</b> que se adaptan ao espazo (a <b>lei do marco</b>). Exemplos: Portada das Praterías e <b>Pórtico da Gloria</b>, en Santiago.</div>
-  <div class="caixa"><h4>🎨 Pintura</h4><b>Mural</b>, sobre todo nos <b>ábsides</b>. <b>Cores vivas e liñas grosas</b>, figuras <b>hieráticas</b> (ríxidas e sen expresión). Deus aparece como <b>Pantocrátor</b>: exemplo, o de <b>Tahull</b>.</div>
-</div>
-
-<h2 class="feudal">TEMA 2 · 4. O Camiño de Santiago</h2>
-<div class="grid g2 xunto">
-  <div>
-    <ul>
-      <li>No <span class="data">século IX</span> atopáronse os restos do apóstolo <b>Santiago</b>.</li>
-      <li>No <span class="data">século XI</span> comezou a construírse a <b>Catedral de Santiago</b>, sobre a igrexa primitiva, para venerar a súa tumba.</li>
-      <li>Santiago converteuse nun gran centro de peregrinación.</li>
-      <li>O Camiño era a ruta dos peregrinos cristiáns da Península e de Europa: comezaba en <b>Roncesvalles</b> e chegaba a <b>Compostela</b> (Roncesvalles → Pamplona → Burgos → León → Santiago).</li>
-      <li>A meta, despois dunha viaxe dura, era chegar a Santiago para cumprir unha <b>penitencia</b> ou unha <b>promesa</b>.</li>
-    </ul>
-  </div>
-  ${debuxo(D.Camino, 76)}
-</div>
-<table>
-  <tr><th colspan="2">Que favoreceu o Camiño?</th></tr>
-  <tr><td><b>Cidades</b></td><td>Nacen poboacións e florecen as cidades do Camiño: Pamplona, Burgos, León.</td></tr>
-  <tr><td><b>Hospitais</b></td><td>Casas de hóspedes, hospitais e igrexas para atender aos peregrinos.</td></tr>
-  <tr><td><b>Comercio</b></td><td>Aparecen artesáns e mercaderes.</td></tr>
-  <tr><td><b>Ideas</b></td><td>Expándese o románico e chegan ideas e costumes de Europa.</td></tr>
-</table>
 `
-cambia('<h2 class="salto">Todas as datas, en orde</h2>', `${TEMA2}\n<h2 class="salto">Todas as datas, en orde</h2>`)
 
-// Táboa final de datas, en orde cronolóxica (de arriba abaixo, primeiro a columna da esquerda).
+// Datas, en orde cronolóxica.
 const DATAS = [
-  ['753 a.C.', 'Fundación de Roma: Monarquía'], ['509 a.C.', 'República'], ['218 a.C.', 'Os romanos chegan a Hispania'],
-  ['133 a.C.', 'Caída de Numancia'], ['44 a.C.', 'Asasinato de Xulio César'], ['27 a.C.', 'Augusto: Imperio'],
-  ['19 a.C.', 'Remata a conquista de Hispania'], ['395', 'División do Imperio (Teodosio)'], ['476', 'Cae Occidente: comeza a Idade Media'],
-  ['s. VI', 'Xustiniano: esplendor de Bizancio'], ['622', 'Héxira: calendario musulmán'], ['632', 'Morte de Mahoma'],
-  ['661 – 750', 'Califato omeia (Damasco)'], ['732', 'Poitiers: Marca Hispánica'], ['750 – 1258', 'Califato abasí (Bagdad)'],
-  ['800', 'Coroación de Carlomagno'], ['843', 'Tratado de Verdún'], ['s. IX', 'Atópanse os restos de Santiago'],
-  ['s. IX – X', 'Nace o feudalismo'], ['s. XI', 'Cisma de Oriente'], ['s. XI', 'Comeza a Catedral de Santiago'],
-  ['s. XI – XII', 'Arte románica'], ['1453', 'Os turcos toman Constantinopla'],
+  ['570 – 632', 'Vida de Mahoma'], ['622', 'Héxira: fuxida da Meca a Medina; comeza o calendario musulmán'], ['632 – 661', 'Os 5 califas ortodoxos'],
+  ['661 – 750', 'Califato omeia (Damasco)'], ['750 – 1258', 'Califato abasí (Bagdad)'], ['843', 'Tratado de Verdún: divídese o Imperio carolinxio'],
+  ['s. IX – X', 'Nace o feudalismo en Europa occidental'], ['1258 – 1453', 'Mongois e otomanos (Istambul)'],
 ]
-const metade = Math.ceil(DATAS.length / 2)
-const celas = (d) => (d ? `<td class="data">${d[0]}</td><td>${d[1]}</td>` : '<td></td><td></td>')
-const filas = Array.from({ length: metade }, (_, k) => `  <tr>${celas(DATAS[k])}${celas(DATAS[k + metade])}</tr>`).join('\n')
-cambia(
-  /<h2 class="salto">Todas as datas, en orde<\/h2>\s*<table>[\s\S]*?<\/table>/.exec(html)[0],
-  `<h2 class="salto">Todas as datas, en orde</h2>
+const filas = DATAS.map(([d, q]) => `  <tr><td class="data">${d}</td><td>${q}</td></tr>`).join('\n')
+
+const html = `${cabeza}<body>
+
+<h1>Xeografía e Historia · Global 1.ª avaliación</h1>
+<p class="sub">Entran <b>o Islam</b> (tema 1) e <b>o feudalismo</b> (tema 2). Feito a partir dos apuntamentos, presentacións e documentos do profesor. Exame: martes 1 de decembro, de 9:20 a 10:40.</p>
+
+${ISLAM}
+${TEMA2}
+<h2>As datas, en orde</h2>
 <table>
-  <tr><th>Data</th><th>Que pasou</th><th>Data</th><th>Que pasou</th></tr>
+  <tr><th>Data</th><th>Que pasou</th></tr>
 ${filas}
-</table>`,
-)
+</table>
 
-cambia(
-  '<li>Sei Poitiers, Carlomagno, Aquisgrán, condados e marcas e Verdún.</li>',
-  '<li>Sei Poitiers, Carlomagno, Aquisgrán, condados e marcas e Verdún.</li>\n' +
-    '  <li>Sei os antecedentes e a orixe do feudalismo, o pacto feudo-vasalático e a diferenza entre investidura e homenaxe.</li>\n' +
-    '  <li>Sei os tres estamentos, quen está en cada un, a súa función, e o clero secular e regular.</li>\n' +
-    '  <li>Sei as características da arquitectura, escultura e pintura románicas e as partes da igrexa.</li>\n' +
-    '  <li>Sei como empezou o Camiño de Santiago, a ruta e o que favoreceu.</li>',
-)
-cambia(
-  /<p class="pe">[\s\S]*?<\/p>/.exec(html)[0],
-  '<p class="pe">Para practicar con xogos e simulacro con nota: Eón → Mateo → 2.º ESO → Xeografía e Historia → «Parcial 1.ª avaliación» (Roma e tema 1) e «Tema 2 · O feudalismo e o románico».</p>',
-)
-
+<h2>Comprobo que o sei</h2>
+<ul class="check">
+  <li>Sei a diferenza entre árabe e musulmán, o lugar, o profeta e a data (héxira).</li>
+  <li>Sei os 5 preceptos, xiítas e sunitas, as etapas da expansión e os cargos (califa, visir, emir, cadí, diwán).</li>
+  <li>Sei a economía, a cultura e a sociedade islámica e as partes da mezquita.</li>
+  <li>Sei os antecedentes e a orixe do feudalismo, o pacto feudo-vasalático e a diferenza entre investidura e homenaxe.</li>
+  <li>Sei os tres estamentos, quen está en cada un, a súa función, e o clero secular e regular.</li>
+</ul>
+<p class="pe">Para practicar con xogos e simulacro con nota: Eón → Mateo → 2.º ESO → Xeografía e Historia → «Parcial 1.ª avaliación» (paradas do Islam) e «Tema 2 · O feudalismo e o románico» (paradas do sistema feudal e da sociedade estamental).</p>
+</body>
+</html>
+`
 writeFileSync(new URL('./historia-global1.html', import.meta.url), html)
 console.log('historia-global1.html feito')

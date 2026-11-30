@@ -1,4 +1,4 @@
-// Tema 2 de Historia (non entrou no parcial do 26 de outubro; si no global): o sistema feudal, a sociedade estamental, a arte
+// Tema 2 de Historia (non entrou no parcial do 26 de outubro; no global entran o sistema feudal e a sociedade estamental): o sistema feudal, a sociedade estamental, a arte
 // románica e o Camiño de Santiago. Segue o documento «Unidade 2» do profesor, o esquema da pizarra do feudalismo,
 // o esquema «Antecedentes do feudalismo» e a presentación «Traballar co románico».
 import { Busca, Clasifica, Ordena, Une, VerdadeiroFalso, barallar, type Pregunta, type Tarxeta, type Xogo } from '../../primaria/pezas'

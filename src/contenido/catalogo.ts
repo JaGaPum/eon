@@ -147,7 +147,7 @@ export const CURSOS: Curso[] = [
         icono: '⏳',
         lecciones: [
           { id: 'parcial1', titulo: 'Parcial 1.ª avaliación · Roma e tema 1', resumen: 'Roma (etapas, goberno, cidade, romanización) e Bizancio, o Islam e o Imperio carolinxio.', apuntes: 'apuntes/historia-parcial1.pdf' },
-          { id: 'historia2', titulo: 'Tema 2 · O feudalismo e o románico', resumen: 'Entra no global. Sistema feudal, sociedade estamental, románico e Camiño de Santiago.', apuntes: 'apuntes/historia-global1.pdf', apuntesNombre: 'Global 1.ª avaliación (Roma, tema 1 e tema 2)' },
+          { id: 'historia2', titulo: 'Tema 2 · O feudalismo e o románico', resumen: 'No global entra o feudalismo (sistema feudal e sociedade estamental). Sistema feudal, sociedade estamental, románico e Camiño de Santiago.', apuntes: 'apuntes/historia-global1.pdf', apuntesNombre: 'Global 1.ª avaliación (Islam e feudalismo)' },
         ],
       },
       {

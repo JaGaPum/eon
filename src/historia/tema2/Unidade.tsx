@@ -1,5 +1,5 @@
 // Xeografía e Historia 2.º ESO, tema 2: o feudalismo, a sociedade estamental, o románico e o Camiño de Santiago.
-// Non entrou no parcial do 26 de outubro; si no global do 1 de decembro (cos apuntamentos «historia-global1.pdf»).
+// Non entrou no parcial do 26 de outubro; no global do 1 de decembro entran o sistema feudal e a sociedade estamental (cos apuntamentos «historia-global1.pdf», xunto co Islam).
 import type { ComponentType } from 'react'
 import { motion } from 'motion/react'
 import type { Progreso } from '../../lib/progreso'
@@ -35,7 +35,7 @@ function Mapa({ progreso }: { progreso: Progreso }) {
       <h1 className="text-3xl font-bold text-white">Tema 2 · O feudalismo e o románico</h1>
       <p className="mt-1 text-indigo-200">O sistema feudal, a sociedade estamental, a arte románica e o Camiño de Santiago.</p>
       <p className="mt-3 rounded-2xl border border-amber-300/60 bg-amber-300/15 px-4 py-2 text-amber-100">
-        📅 Para o <b>global</b> do 1 de decembro estuda este tema e tamén «Parcial 1.ª avaliación» (Roma e tema 1).
+        📅 No <b>global</b> do 1 de decembro entran o <b>Islam</b> (en «Parcial 1.ª avaliación») e o <b>feudalismo</b>: aquí, «O sistema feudal» e «A sociedade estamental». O románico e o Camiño non entran.
       </p>
       <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 font-bold text-amber-200">{avanceHistoria2(progreso)}</p>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
