@@ -4,7 +4,7 @@ import { motion } from 'motion/react'
 import type { Progreso } from '../../lib/progreso'
 import { estrellas } from '../../componentes/Prueba'
 import { IdiomaUnidade, PREGUNTAS_PROBA, Proba, barallar, notaSobre10, type Pregunta } from '../pezas'
-import { Animals, Bedroom, Describe, Feelings, Libreta, PREGUNTAS_INGLES3, ThisIs } from './paradas'
+import { Animals, Bedroom, Describe, Feelings, IsThere, Libreta, PREGUNTAS_INGLES3, Story, ThisIs, Things, Where } from './paradas'
 
 export const RUTA_INGLES3 = '#/3primaria/ingles/ingles3'
 
@@ -13,6 +13,10 @@ export const PARADAS: { id: string; titulo: string; resumen: string; bloque: str
   { id: 'describe', titulo: "It's… They're…", resumen: "It's noisy. They aren't quiet. Are they big?", bloque: 'Unit 1 · Animals', icono: '🐸', Compoñente: Describe },
   { id: 'bedroom', titulo: 'Bedroom', resumen: 'bed, rug, alarm clock, guitar, photos, speaker, cushions, lights', bloque: 'Unit 2 · Bedroom', icono: '🛏️', Compoñente: Bedroom },
   { id: 'thisis', titulo: 'This is my… These are our…', resumen: 'This is / These are, my / our, Have you got…? y in, on, under, next to', bloque: 'Unit 2 · Bedroom', icono: '🎸', Compoñente: ThisIs },
+  { id: 'things', titulo: 'More bedroom things', resumen: 'hammock, cupboard, door, window, chair, desk, book, tablet', bloque: 'Unit 2 · Bedroom', icono: '🚪', Compoñente: Things },
+  { id: 'where', titulo: 'Where is it?', resumen: 'next to, in front of, between, behind, above', bloque: 'Unit 2 · Bedroom', icono: '⚽', Compoñente: Where },
+  { id: 'isthere', titulo: 'Is there a…?', resumen: "Yes, there is. No, there isn't. a o an", bloque: 'Unit 2 · Bedroom', icono: '🔍', Compoñente: IsThere },
+  { id: 'story', titulo: 'An alien in my bedroom', resumen: "El cuento, la canción, Where we sleep, I'm sorry y colourful, calm…", bloque: 'Unit 2 · Bedroom', icono: '👽', Compoñente: Story },
   { id: 'feelings', titulo: 'Feelings', resumen: 'energetic, bored, upset, strong, shy, brave, tired, excited', bloque: 'Mi libreta', icono: '😴', Compoñente: Feelings },
   { id: 'libreta', titulo: 'Las palabras de mi libreta', resumen: 'Todas las palabras que has apuntado, para oírlas y saber qué significan.', bloque: 'Mi libreta', icono: '📒', Compoñente: Libreta },
 ]

@@ -103,7 +103,7 @@ export const CURSOS: Curso[] = [
         id: 'ingles',
         nombre: 'Inglés',
         icono: '🛰️',
-        lecciones: [{ id: 'ingles3', titulo: 'Units 1 and 2 · Animals and Bedroom', resumen: 'Animales, describirlos, las cosas de la habitación, This is / These are, feelings y la libreta.', apuntes: 'apuntes/ingles-olivia-units1-2.pdf' }],
+        lecciones: [{ id: 'ingles3', titulo: 'Units 1 and 2 · Animals and Bedroom', resumen: 'Animales, describirlos, las cosas de la habitación, This is / These are, dónde están, Is there…?, el cuento del alien, feelings y la libreta.', apuntes: 'apuntes/ingles-olivia-units1-2.pdf' }],
       },
       sinLecciones('educacion-artistica', 'Educación Artística', '🎨'),
       sinLecciones('educacion-fisica', 'Educación Física', '☄️'),

@@ -3,8 +3,9 @@
 import type { ReactNode } from 'react'
 import { Busca, Clasifica, Ordena, Proba, SerieDeletrea, Son, Une, VerdadeiroFalso, barallar, type Pregunta, type Tarxeta, type Xogo } from '../pezas'
 import { elixe, toca } from '../paisaxes/preguntas'
-import { Parada } from '../../historia/parcial1/roma'
+import { Parada, Truco } from '../../historia/parcial1/roma'
 import { Picto, PictoPrep, lamina } from './debuxos'
+import { articulo, conArticulo, preguntaIsThere, respuestaIsThere } from '../../lib/inglesBasico'
 
 type PropsParada = { ruta: string; modo?: string }
 const U = 'ingles3'
@@ -582,6 +583,417 @@ export function ThisIs(p: PropsParada) {
 }
 
 // ===================================================================================================
+// Unidad 2, lecciones 3 a 9 del libro y del workbook (páginas 16 a 23 y 14 a 19): más cosas de la habitación,
+// dónde están (next to, in front of, between, behind, above), «Is there…?» con a/an, y el cuento, la canción,
+// «Where we sleep» y «I'm sorry for breaking…».
+// ===================================================================================================
+
+const MAS_COSAS: Palabra[] = [
+  { en: 'hammock', es: 'hamaca' },
+  { en: 'cupboard', es: 'armario' },
+  { en: 'door', es: 'puerta' },
+  { en: 'window', es: 'ventana' },
+  { en: 'chair', es: 'silla' },
+  { en: 'desk', es: 'escritorio' },
+  { en: 'book', es: 'libro' },
+  { en: 'tablet', es: 'tableta' },
+].map((p) => ({ ...p, dibujo: <Picto id={p.en} /> }))
+
+const COSAS_PREG = preguntasVocabulario(MAS_COSAS, true)
+
+export function Things(p: PropsParada) {
+  return (
+    <Parada
+      {...p}
+      unidade={U}
+      id="things"
+      titulo="Unit 2 · More bedroom things"
+      tarxetas={[
+        tarjetaPalabras('Más cosas de la habitación', MAS_COSAS, <p>Salen en el cuento «An alien in my bedroom» y en «Where we sleep». Toca 🔊 para oírlas.</p>),
+        {
+          titulo: 'Para recordarlas',
+          texto: (
+            <ul className="list-disc space-y-1.5 pl-5">
+              <li>
+                <En>cupboard</En>: se escribe cup + board, pero suena «cábord» (la p no suena).
+              </li>
+              <li>
+                <En>door</En> y <En>book</En>: con dos o.
+              </li>
+              <li>
+                <En>chair</En>: empieza por <b>ch</b>.
+              </li>
+              <li>
+                <En>hammock</En>: con dos m y <b>ck</b> al final, como clock.
+              </li>
+              <li>
+                <En>window</En>: con <b>w</b> al principio y al final.
+              </li>
+            </ul>
+          ),
+        },
+      ]}
+      xogos={juegosVocabulario(MAS_COSAS, true)}
+      preguntas={COSAS_PREG}
+    />
+  )
+}
+
+// ——— Where is it? ———
+
+const DONDE: Palabra[] = [
+  { en: 'next to', es: 'al lado de' },
+  { en: 'in front of', es: 'delante de' },
+  { en: 'between', es: 'entre' },
+  { en: 'behind', es: 'detrás de' },
+  { en: 'above', es: 'encima de (sin tocar)' },
+].map((p) => ({ ...p, dibujo: <PictoPrep id={p.en} /> }))
+
+/** El cuento (libro, p. 19, actividad 3, y workbook, p. 16): cada frase y la cosa de la que habla. */
+const CUENTO_DONDE: [string, string][] = [
+  ["It's in front of the window.", 'bed'],
+  ["It's between the door and the cupboard.", 'guitar'],
+  ["It's above the rug.", 'hammock'],
+  ["It's next to the alarm clock.", 'speaker'],
+  ["It's on the cushions, behind Oscar.", 'tablet'],
+  ["It's next to the speaker.", 'alarm clock'],
+]
+
+/** Workbook, p. 16, actividad 2: el resumen del cuento con huecos. */
+const HUECOS_CUENTO: [string, string][] = [
+  ["Oscar's bed is ___ the window.", 'in front of'],
+  ["There's a speaker ___ the alarm clock.", 'next to'],
+  ["There's a guitar ___ the cupboard and the door.", 'between'],
+  ["He's got a hammock. It's ___ the rug.", 'above'],
+  ['The tablet is ___ Oscar.', 'behind'],
+]
+
+const DONDE_PREG: Pregunta[] = [
+  ...DONDE.map((d) => elixe(<>¿Dónde está la pelota?</>, d.en, DONDE.filter((x) => x !== d).map((x) => x.en).slice(0, 3), <>«{d.en}»: {d.es}.</>, d.dibujo)),
+  elixe(<>¿Dónde está la pelota? (toca la caja)</>, 'on', ['above', 'under'], <>Toca la caja: «on». Si no la toca, «above».</>, <PictoPrep id="on" />),
+  elixe(<>¿Dónde está la pelota? (no toca la caja)</>, 'above', ['on', 'behind'], <>Por encima sin tocar: «above».</>, <PictoPrep id="above" />),
+  ...DONDE.map((d): Pregunta => ({ ...elixe(<>Escucha 🔊. ¿Qué significa?</>, d.es, DONDE.filter((x) => x !== d).map((x) => x.es).slice(0, 3), <>«{d.en}» es «{d.es}».</>), oir: d.en })),
+  ...CUENTO_DONDE.map(([frase, cosa]) => ({
+    ...elixe(<>En el cuento de Oscar: «{frase}» ¿Qué es?</>, cosa, barallar(['bed', 'guitar', 'hammock', 'speaker', 'tablet', 'alarm clock'].filter((x) => x !== cosa)).slice(0, 3), <>Es {conArticulo(cosa)}.</>),
+    oir: frase,
+  })),
+  ...HUECOS_CUENTO.map(([frase, prep]) => elixe(<>Completa: «{frase}»</>, prep, DONDE.map((x) => x.en).filter((x) => x !== prep).slice(0, 3), <>{frase.replace('___', prep)}</>)),
+  ...DONDE.map((d): Pregunta => ({ tipo: 'deletrea', texto: <>Escucha y escribe: «{d.es}».</>, palabra: d.en, visual: d.dibujo })),
+]
+
+export function Where(p: PropsParada) {
+  return (
+    <Parada
+      {...p}
+      unidade={U}
+      id="where"
+      titulo="Unit 2 · Where is it?"
+      tarxetas={[
+        tarjetaPalabras('¿Dónde está?', DONDE, <p>Las cinco del cuento «An alien in my bedroom». Mira dónde está la pelota.</p>),
+        {
+          titulo: 'on o above',
+          texto: (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="rounded-2xl bg-white p-3 text-center">
+                <PictoPrep id="on" />
+                <p>
+                  <En>on</En>: encima, <b>tocando</b>.
+                </p>
+              </div>
+              <div className="rounded-2xl bg-white p-3 text-center">
+                <PictoPrep id="above" />
+                <p>
+                  <En>above</En>: por encima, <b>sin tocar</b>.
+                </p>
+              </div>
+            </div>
+          ),
+        },
+        {
+          titulo: 'En el cuento',
+          texto: (
+            <ul className="space-y-2 text-lg">
+              {CUENTO_DONDE.slice(0, 5).map(([frase, cosa]) => (
+                <li key={frase} className="flex items-center gap-3">
+                  <span className="shrink-0">
+                    <Picto id={cosa} tam={48} />
+                  </span>
+                  <span className="min-w-0">
+                    <En>{frase}</En>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ),
+        },
+      ]}
+      xogos={[
+        { id: 'une', titulo: 'Une', icono: '🔗', explica: 'Cada palabra con su significado.', crear: (acabar) => <Une pares={DONDE.map((d) => ({ palabra: d.en, significado: d.es }))} acabar={acabar} /> },
+        { id: 'pelota', titulo: '¿Dónde está la pelota?', icono: '⚽', explica: 'Mira el dibujo y elige.', crear: (acabar) => <Practica preguntas={DONDE_PREG.slice(0, 7)} acabar={acabar} /> },
+        { id: 'cuento', titulo: 'El cuento de Oscar', icono: '👽', explica: '¿De qué cosa habla cada frase?', crear: (acabar) => <Practica preguntas={DONDE_PREG.filter((q) => q.tipo === 'elixe' && q.oir && CUENTO_DONDE.some(([f]) => f === q.oir))} acabar={acabar} /> },
+        { id: 'escribe', titulo: 'Aprende a escribirlas', icono: '✏️', explica: 'Escucha y forma las letras.', crear: (acabar) => <SerieDeletrea palabras={DONDE.map((d) => ({ palabra: d.en, visual: d.dibujo, pista: d.es }))} acabar={acabar} /> },
+      ]}
+      preguntas={DONDE_PREG}
+    />
+  )
+}
+
+// ——— Is there a…? ———
+
+/** Las cosas que se cuentan de una en una (con a / an). */
+const UNA_COSA = ['bed', 'rug', 'alarm clock', 'guitar', 'speaker', 'hammock', 'cupboard', 'door', 'window', 'chair', 'desk', 'book', 'tablet']
+/** Tres habitaciones dibujadas con las cosas que hay en cada una. */
+const HABITACIONES: string[][] = [
+  ['bed', 'rug', 'guitar', 'lights', 'chair', 'window'],
+  ['hammock', 'desk', 'book', 'speaker', 'cushions', 'door'],
+  ['cupboard', 'alarm clock', 'tablet', 'photos', 'bed', 'chair'],
+]
+
+const ISTHERE_PREG: Pregunta[] = [
+  ...[...UNA_COSA, 'alien'].map((c) => elixe(<>¿«a» o «an»? ___ {c}</>, articulo(c), [articulo(c) === 'a' ? 'an' : 'a'], <>«{conArticulo(c)}»: {articulo(c) === 'an' ? 'empieza por vocal (a, e, i, o, u), así que «an»' : 'empieza por consonante, así que «a»'}.</>, c === 'alien' ? undefined : <Picto id={c} />)),
+  ...HABITACIONES.flatMap((h, n) => {
+    const Lam = lamina(h)
+    const fuera = UNA_COSA.filter((c) => !h.includes(c)).slice(0, 3)
+    return [...h.filter((c) => UNA_COSA.includes(c)).slice(0, 3), ...fuera].map((c) => ({
+      ...elixe(<>Mira la habitación {n + 1}. «{preguntaIsThere(c, 'in the bedroom')}»</>, respuestaIsThere(h.includes(c)), [respuestaIsThere(!h.includes(c)), 'Yes, I have.'], <>{h.includes(c) ? `Sí, hay ${conArticulo(c)}.` : `No hay ${conArticulo(c)}.`}</>, <Lam />),
+      oir: preguntaIsThere(c, 'in the bedroom'),
+    }))
+  }),
+  ...['desk', 'alarm clock', 'hammock', 'chair'].map((c) =>
+    elixe(<>¿Cómo preguntas si hay {conArticulo(c)} en su habitación?</>, preguntaIsThere(c), [`Is there ${articulo(c) === 'a' ? 'an' : 'a'} ${c} in your bedroom?`, `Are there ${conArticulo(c)} in your bedroom?`, `There is ${conArticulo(c)} in your bedroom?`], <>«{preguntaIsThere(c)}»</>, <Picto id={c} />),
+  ),
+  elixe('«Is there a rug in your bedroom?» Sí. ¿Qué contestas?', 'Yes, there is.', ["No, there isn't.", 'Yes, I have.', 'Yes, it is.'], 'Yes, there is.'),
+  elixe('«Is there a hammock in your bedroom?» No. ¿Qué contestas?', "No, there isn't.", ['Yes, there is.', "No, I haven't.", "No, it isn't."], "No, there isn't."),
+  elixe('¿Qué significa «Is there a bed?»', '¿Hay una cama?', ['¿Es una cama?', '¿Tienes una cama?', 'Hay una cama.'], 'Is there…? = ¿Hay…?'),
+  elixe('¿Qué significa «No, there isn\'t»?', 'No, no hay.', ['No, no es.', 'No, no tengo.', 'Sí, hay.'], "No, there isn't = no, no hay."),
+]
+
+export function IsThere(p: PropsParada) {
+  return (
+    <Parada
+      {...p}
+      unidade={U}
+      id="isthere"
+      titulo="Unit 2 · Is there a…?"
+      tarxetas={[
+        {
+          titulo: 'Is there…? = ¿Hay…?',
+          texto: (
+            <>
+              <ul className="space-y-2 text-xl">
+                <li>
+                  <En>{preguntaIsThere('chair')}</En>
+                </li>
+                <li>
+                  <En>{preguntaIsThere('alarm clock')}</En>
+                </li>
+                <li>
+                  ✔️ <En>{respuestaIsThere(true)}</En> = Sí, hay.
+                </li>
+                <li>
+                  ❌ <En>{respuestaIsThere(false)}</En> = No, no hay.
+                </li>
+              </ul>
+              <Truco>«Have you got…?» se contesta «Yes, I have». «Is there…?» se contesta «Yes, there is».</Truco>
+            </>
+          ),
+        },
+        {
+          titulo: 'a o an',
+          texto: (
+            <>
+              <p className="text-xl">
+                Delante de <b>a, e, i, o, u</b> se pone <b>an</b>: <En>an alarm clock</En>, <En>an alien</En>.
+              </p>
+              <p className="text-xl">
+                Si no, <b>a</b>: <En>a chair</En>, <En>a rug</En>.
+              </p>
+            </>
+          ),
+        },
+      ]}
+      xogos={[
+        {
+          id: 'aoan',
+          titulo: '¿a o an?',
+          icono: '🔤',
+          explica: 'Coloca cada cosa.',
+          crear: (acabar) => (
+            <Clasifica
+              caixas={[
+                { id: 'a', nome: 'a', cor: 'border-sky-300 bg-sky-100' },
+                { id: 'an', nome: 'an', cor: 'border-pink-300 bg-pink-100' },
+              ]}
+              elementos={[...barallar(UNA_COSA.filter((c) => c !== 'alarm clock')).slice(0, 6), 'alarm clock', 'alien'].map((c) => ({ texto: c, caixa: articulo(c) }))}
+              acabar={acabar}
+            />
+          ),
+        },
+        { id: 'mira', titulo: 'Mira la habitación', icono: '🛏️', explica: '¿Hay o no hay?', crear: (acabar) => <Practica preguntas={ISTHERE_PREG.filter((q) => q.tipo === 'elixe' && (q.correcta === 'Yes, there is.' || q.correcta === "No, there isn't.") && q.oir)} acabar={acabar} /> },
+        {
+          id: 'ordena',
+          titulo: 'Ordena las frases',
+          icono: '🧩',
+          explica: 'Toca las palabras en orden.',
+          crear: (acabar) => (
+            <Ordena
+              frases={barallar(['chair', 'rug', 'alarm clock', 'hammock', 'desk'])
+                .slice(0, 4)
+                .map((c) => ({ palabras: preguntaIsThere(c).split(' '), traducion: `¿Hay ${conArticulo(c)} en tu habitación?` }))}
+              acabar={acabar}
+            />
+          ),
+        },
+      ]}
+      preguntas={ISTHERE_PREG}
+    />
+  )
+}
+
+// ——— El cuento, la canción, Where we sleep y I'm sorry ———
+
+const COMO_ES: Palabra[] = [
+  { en: 'colourful', es: 'de colores', dibujo: emoji('🌈') },
+  { en: 'comfortable', es: 'cómodo', dibujo: emoji('🛋️') },
+  { en: 'boring', es: 'aburrido', dibujo: emoji('🥱') },
+  { en: 'fun', es: 'divertido', dibujo: emoji('🎉') },
+  { en: 'calm', es: 'tranquilo', dibujo: emoji('😌') },
+  { en: 'happy', es: 'contento', dibujo: emoji('😀') },
+  { en: 'sad', es: 'triste', dibujo: emoji('😢') },
+  { en: 'sleepy', es: 'con sueño', dibujo: emoji('😪') },
+]
+
+const FRASES_CUENTO: [string, string][] = [
+  ['Mum, what can I do?', 'Mamá, ¿qué puedo hacer?'],
+  ['Play in your bedroom.', 'Juega en tu habitación.'],
+  ['My bedroom is boring.', 'Mi habitación es aburrida.'],
+  ['These cushions are nice.', 'Estos cojines son bonitos.'],
+  ['Is this a human bedroom? Wow!', '¿Esto es una habitación humana? ¡Hala!'],
+  ["It's my hammock. I like it.", 'Es mi hamaca. Me gusta.'],
+  ['Your bedroom is great!', '¡Tu habitación es genial!'],
+  ['Careful! Your tablet is behind you.', '¡Cuidado! Tu tableta está detrás de ti.'],
+  ["Thanks! I'm sorry. My bedroom isn't boring!", '¡Gracias! Lo siento. ¡Mi habitación no es aburrida!'],
+  ["I'm sorry for breaking your guitar.", 'Siento haber roto tu guitarra.'],
+  ["Don't worry. Let's repair it.", 'No te preocupes. Vamos a arreglarla.'],
+  ['Good idea. Maybe my dad can help.', 'Buena idea. Quizá mi padre pueda ayudar.'],
+  ["It's an old teddy, but I love it!", 'Es un osito viejo, ¡pero me encanta!'],
+  ["It's got a big head.", 'Tiene la cabeza grande.'],
+]
+
+/** La canción «Our room» (libro, p. 16; workbook, p. 14, actividad 3). */
+const CANCION: [string, string, string[]][] = [
+  ['This is ___ room.', 'our', ['are', 'guitar']],
+  ['And this is ___ cushion.', 'my', ['are', 'sad']],
+  ['And these ___ my photos.', 'are', ['is', 'our']],
+  ['This is my ___.', 'guitar', ['photos', 'sad']],
+  ['I play when I feel ___.', 'sad', ['guitar', 'our']],
+]
+
+/** «Where we sleep» (libro, p. 17, actividad 4). */
+const LUC: { texto: string; certa: boolean; explica: string }[] = [
+  { texto: "There's a balcony at Luc's flat.", certa: true, explica: "«We haven't got a garden but there's a balcony.»" },
+  { texto: "There are eight lights in Luc's bedroom.", certa: false, explica: 'Hay cinco: «There are five lights in our bedroom.»' },
+  { texto: "Luc's desk is colourful.", certa: false, explica: 'Lo que es de colores es la silla: «a very colourful chair».' },
+  { texto: 'Luc sleeps on a futon.', certa: false, explica: 'Duerme en una litera (bunk beds), arriba (on top).' },
+  { texto: "Luc likes Junko and Miki's bedroom.", certa: true, explica: "«I like their bedroom. It's very calm.»" },
+]
+
+/** Los mensajes del workbook (p. 15). */
+const MENSAJES: [string, string, string[]][] = [
+  ['¿Para quién es el mensaje de Joe?', 'Grandma', ['Lily', 'Misa']],
+  ['¿Para quién es el mensaje de Misa?', 'Lily', ['Grandma', 'Joe']],
+  ['¿Qué sale en la foto de Misa?', 'a hammock', ['a bed', 'a rug']],
+  ['¿Qué dice Misa de su hamaca?', "It's very colourful.", ["It's cool.", "It's boring."]],
+  ['¿Qué dice Joe de su habitación?', "It's cool.", ["It's very colourful.", "It's boring."]],
+  ['¿Dónde está el cocodrilo de Joe?', "It's on the rug.", ["It's under the bed.", "It's in the cupboard."]],
+]
+
+const CUENTO_PREG: Pregunta[] = [
+  ...preguntasVocabulario(COMO_ES, false).filter((q) => q.tipo !== 'deletrea'),
+  ...COMO_ES.map((p): Pregunta => ({ tipo: 'deletrea', texto: <>Escucha y escribe: «{p.es}».</>, palabra: p.en, visual: p.dibujo })),
+  ...FRASES_CUENTO.map(([en, es]) => ({ ...elixe(<>Escucha 🔊. ¿Qué significa?</>, es, barallar(FRASES_CUENTO.filter(([x]) => x !== en).map(([, y]) => y)).slice(0, 2), <>«{en}»</>), oir: en })),
+  ...CANCION.map(([frase, buena, malas]) => elixe(<>La canción «Our room»: «{frase}»</>, buena, malas, <>{frase.replace('___', buena)}</>)),
+  ...LUC.map((l) => elixe(<>Luc, en París: «{l.texto}»</>, l.certa ? 'True' : 'False', [l.certa ? 'False' : 'True'], l.explica)),
+  ...MENSAJES.map(([q, buena, malas]) => elixe(q, buena, malas, buena)),
+  elixe('«I\'m sorry for breaking your tablet.» ¿Qué contestas?', "Don't worry!", ['Yes, there is.', 'Good night!'], "Don't worry! = ¡No te preocupes!"),
+  elixe('¿Dónde va el adjetivo? «It\'s got a ___»', 'big head', ['head big'], 'El adjetivo va siempre delante de la cosa: a big head.'),
+  elixe('¿Dónde va el adjetivo? «My teddy is on a ___»', 'red cushion', ['cushion red'], 'El adjetivo va delante: a red cushion.'),
+  elixe('¿Dónde duermen Junko y Miki?', 'on the floor, on futons', ['in bunk beds', 'in a hammock'], '«They sleep on the floor, on futons.»'),
+]
+
+export function Story(p: PropsParada) {
+  return (
+    <Parada
+      {...p}
+      unidade={U}
+      id="story"
+      titulo="Unit 2 · An alien in my bedroom"
+      tarxetas={[
+        {
+          titulo: 'El cuento: An alien in my bedroom',
+          texto: (
+            <ul className="space-y-1.5">
+              {FRASES_CUENTO.slice(0, 9).map(([en, es]) => (
+                <li key={en}>
+                  <En>{en}</En> <span className="text-slate-500">— {es}</span>
+                </li>
+              ))}
+            </ul>
+          ),
+        },
+        tarjetaPalabras('¿Cómo es? ¿Cómo me siento?', COMO_ES, <p>«It's colourful. It isn't boring.» En la canción: «I feel calm, happy, sad, sleepy».</p>),
+        {
+          titulo: 'Lo siento',
+          texto: (
+            <ul className="space-y-2 text-lg">
+              {FRASES_CUENTO.slice(9, 12).map(([en, es]) => (
+                <li key={en}>
+                  <En>{en}</En> <span className="text-slate-500">— {es}</span>
+                </li>
+              ))}
+              <li>
+                Corto: <En>I'm sorry for breaking your tablet.</En> → <En>Don't worry!</En>
+              </li>
+            </ul>
+          ),
+        },
+        {
+          titulo: 'Where we sleep',
+          texto: (
+            <ul className="list-disc space-y-1.5 pl-5">
+              <li>
+                Luc vive en un piso (<En>flat</En>) en París, con un <En>balcony</En> (balcón). En su habitación hay una alfombra en el suelo (<En>floor</En>), un escritorio y una silla de colores. Duermen en una litera (<En>bunk beds</En>); Luc, arriba (<En>on top</En>). Hay cinco luces.
+              </li>
+              <li>
+                Junko y Miki, de Japón, duermen en el suelo, en <En>futons</En>. Por la mañana los guardan en el armario.
+              </li>
+            </ul>
+          ),
+        },
+        {
+          titulo: 'El adjetivo, delante',
+          texto: (
+            <>
+              <p className="text-lg">
+                <En>My favourite thing is my teddy. It's an old teddy, but I love it! It's got a big head.</En>
+              </p>
+              <Truco>El adjetivo (cómo es) va siempre delante de la cosa: a big head, a red cushion, an old teddy.</Truco>
+            </>
+          ),
+        },
+      ]}
+      xogos={[
+        { id: 'une', titulo: 'Une', icono: '🔗', explica: 'Cada palabra con su significado.', crear: (acabar) => <Une pares={COMO_ES.map((c) => ({ palabra: c.en, significado: c.es }))} acabar={acabar} /> },
+        { id: 'luc', titulo: 'True or False?', icono: '🗼', explica: 'Where we sleep: la habitación de Luc.', crear: (acabar) => <VerdadeiroFalso frases={LUC} acabar={acabar} /> },
+        { id: 'ordena', titulo: 'Ordena las frases', icono: '🧩', explica: 'Toca las palabras en orden.', crear: (acabar) => <Ordena frases={barallar(FRASES_CUENTO).slice(0, 5).map(([en, es]) => ({ palabras: en.split(' '), traducion: es }))} acabar={acabar} /> },
+        { id: 'escribe', titulo: 'Aprende a escribirlas', icono: '✏️', explica: 'Escucha y forma las letras.', crear: (acabar) => <SerieDeletrea palabras={COMO_ES.map((c) => ({ palabra: c.en, visual: c.dibujo, pista: c.es }))} acabar={acabar} /> },
+      ]}
+      preguntas={CUENTO_PREG}
+    />
+  )
+}
+
+// ===================================================================================================
 // 5. Feelings (libreta)
 // ===================================================================================================
 
@@ -680,7 +1092,12 @@ export const PREGUNTAS_INGLES3: Record<string, Pregunta[]> = {
   describe: DESCRIBE_PREG,
   bedroom: BEDROOM_PREG,
   thisis: THISIS_PREG,
+  things: COSAS_PREG,
+  where: DONDE_PREG,
+  isthere: ISTHERE_PREG,
+  story: CUENTO_PREG,
   feelings: FEELINGS_PREG,
   libreta: LIBRETA_PREG,
 }
-export const VOCABULARIO = { ANIMALES, DORMITORIO, SENTIMIENTOS, ADJETIVOS, PREPOSICIONES }
+export const VOCABULARIO = { ANIMALES, DORMITORIO, SENTIMIENTOS, ADJETIVOS, PREPOSICIONES, MAS_COSAS, DONDE, COMO_ES }
+export const CUENTO = { CUENTO_DONDE, HUECOS_CUENTO, HABITACIONES, UNA_COSA }

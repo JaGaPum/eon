@@ -165,6 +165,76 @@ const P: Record<string, ReactNode> = {
       ))}
     </g>
   ),
+  // ——— Más cosas de la habitación (cuento «An alien in my bedroom» y lecciones 4 a 9) ———
+  hammock: (
+    <g strokeLinecap="round">
+      <path d="M8 20 L8 90 M92 20 L92 90" stroke="#78350f" strokeWidth="5" />
+      <path d="M8 30 L22 46 M92 30 L78 46" stroke="#475569" strokeWidth="2" />
+      <path d="M22 46 Q50 78 78 46 Z" fill="#f97316" stroke="#9a3412" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M30 52 Q50 70 70 52" stroke="#facc15" strokeWidth="4" fill="none" />
+      <path d="M36 58 Q50 66 64 58" stroke="#22c55e" strokeWidth="3" fill="none" />
+    </g>
+  ),
+  cupboard: (
+    <g stroke="#78350f" strokeWidth="2.5" strokeLinejoin="round">
+      <rect x="20" y="10" width="60" height="80" rx="3" fill="#d97706" />
+      <line x1="50" y1="10" x2="50" y2="90" />
+      <circle cx="44" cy="50" r="3" fill="#78350f" />
+      <circle cx="56" cy="50" r="3" fill="#78350f" />
+      <path d="M24 90 L24 96 M76 90 L76 96" strokeWidth="5" />
+    </g>
+  ),
+  door: (
+    <g stroke="#1e3a8a" strokeWidth="2.5" strokeLinejoin="round">
+      <rect x="26" y="6" width="48" height="90" rx="2" fill="#93c5fd" />
+      <rect x="33" y="14" width="34" height="30" rx="2" fill="#bfdbfe" />
+      <rect x="33" y="52" width="34" height="36" rx="2" fill="#bfdbfe" />
+      <circle cx="66" cy="50" r="3.5" fill="#facc15" />
+    </g>
+  ),
+  window: (
+    <g strokeLinejoin="round">
+      <rect x="16" y="14" width="68" height="64" fill="#bae6fd" stroke="#475569" strokeWidth="3" />
+      <path d="M50 14 L50 78 M16 46 L84 46" stroke="#475569" strokeWidth="3" />
+      <circle cx="68" cy="28" r="6" fill="#facc15" />
+      <path d="M8 10 Q20 46 14 84 L24 84 Q30 46 22 10 Z M92 10 Q80 46 86 84 L76 84 Q70 46 78 10 Z" fill="#a855f7" />
+      <rect x="10" y="78" width="80" height="6" fill="#e2e8f0" stroke="#475569" strokeWidth="2" />
+    </g>
+  ),
+  chair: (
+    <g stroke="#166534" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round">
+      <rect x="30" y="8" width="40" height="40" rx="6" fill="#4ade80" />
+      <rect x="24" y="48" width="52" height="12" rx="3" fill="#22c55e" />
+      <path d="M28 60 L26 92 M72 60 L74 92 M40 60 L40 84 M60 60 L60 84" strokeWidth="4" />
+    </g>
+  ),
+  desk: (
+    <g stroke="#78350f" strokeWidth="2.5" strokeLinejoin="round">
+      <rect x="8" y="38" width="84" height="10" rx="2" fill="#b45309" />
+      <rect x="58" y="48" width="30" height="42" fill="#d97706" />
+      <line x1="58" y1="62" x2="88" y2="62" />
+      <line x1="58" y1="76" x2="88" y2="76" />
+      <path d="M14 48 L14 90" strokeWidth="5" />
+      <rect x="22" y="22" width="22" height="16" fill="#e0f2fe" stroke="#475569" />
+      <path d="M30 22 L30 14 L36 14" stroke="#475569" fill="none" />
+    </g>
+  ),
+  book: (
+    <g stroke="#7f1d1d" strokeWidth="2.5" strokeLinejoin="round">
+      <path d="M50 24 Q30 14 10 20 L10 80 Q30 74 50 84 Z" fill="#fca5a5" />
+      <path d="M50 24 Q70 14 90 20 L90 80 Q70 74 50 84 Z" fill="#f87171" />
+      <path d="M18 34 Q30 30 42 36 M18 46 Q30 42 42 48 M58 36 Q70 30 82 34 M58 48 Q70 42 82 46" stroke="#fff" strokeWidth="2" fill="none" />
+    </g>
+  ),
+  tablet: (
+    <g strokeLinejoin="round">
+      <rect x="18" y="10" width="64" height="82" rx="8" fill="#334155" stroke="#0f172a" strokeWidth="2.5" />
+      <rect x="24" y="18" width="52" height="62" rx="2" fill="#a5f3fc" />
+      <circle cx="50" cy="86" r="3" fill="#94a3b8" />
+      <path d="M30 70 L42 52 L52 64 L60 56 L70 70 Z" fill="#22c55e" />
+      <circle cx="62" cy="32" r="6" fill="#facc15" />
+    </g>
+  ),
 }
 
 /** Las palabras que tienen dibujo. */
@@ -243,6 +313,37 @@ export const PREPOSICIONES: Record<string, ReactNode> = {
         <Caja />
       </g>
       <Pelota x={82} y={77} />
+    </>
+  ),
+  // Lección 5 del libro: next to, in front of, between, behind, above.
+  'in front of': (
+    <>
+      <Caja />
+      <Pelota x={46} y={82} r={12} />
+    </>
+  ),
+  behind: (
+    <>
+      <Pelota x={66} y={38} r={9} />
+      <Caja />
+    </>
+  ),
+  between: (
+    <>
+      <g transform="translate(-14 30) scale(0.6)">
+        <Caja />
+      </g>
+      <g transform="translate(44 30) scale(0.6)">
+        <Caja />
+      </g>
+      <Pelota x={46} y={74} r={8} />
+    </>
+  ),
+  above: (
+    <>
+      <Caja />
+      <path d="M55 28 L55 36" stroke="#94a3b8" strokeWidth="2" strokeDasharray="2 3" />
+      <Pelota x={55} y={16} />
     </>
   ),
 }
