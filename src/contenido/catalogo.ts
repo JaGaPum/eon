@@ -84,7 +84,10 @@ export const CURSOS: Curso[] = [
         id: 'lengua-castellana',
         nombre: 'Lengua Castellana y Literatura',
         icono: '✒️',
-        lecciones: [{ id: 'iguales', titulo: 'Unidad 2 · ¿Somos iguales?', resumen: 'El cuento y el texto informativo, los antónimos, el sonido G suave, la oración, el sujeto y el predicado.' }],
+        lecciones: [
+          { id: 'mano', titulo: 'Temas 3 y 4 · ¿Me echas una mano? y ¿El tiempo está loco?', resumen: 'Palabras polisémicas y colectivas, el sonido J, el sonido R fuerte, el abecedario y las sílabas.', apuntes: 'apuntes/lengua-olivia-temas3-4.pdf' },
+          { id: 'iguales', titulo: 'Unidad 2 · ¿Somos iguales?', resumen: 'El cuento y el texto informativo, los antónimos, el sonido G suave, la oración, el sujeto y el predicado.' },
+        ],
       },
       // Coñecemento do Medio vai en dous libros: Ciencias Sociais e Ciencias da Natureza. Sociais conserva o id antigo.
       {

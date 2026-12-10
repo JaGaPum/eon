@@ -44,6 +44,7 @@ import Ingles3, { avanceIngles3 } from './primaria/ingles/Unidade'
 import Musica1, { avanceMusica1 } from './musica/parcial1/Unidade'
 import Planeta, { avancePlaneta } from './primaria/natureza/Unidade'
 import Iguales, { avanceIguales } from './primaria/lengua/Unidade'
+import Mano, { avanceMano } from './primaria/lengua/mano/Unidade'
 import Restas, { avanceRestas } from './primaria/matematicas/restas/Unidade'
 import Electricidad, { avanceElectricidad } from './tecnologia/electricidad/Unidade'
 import Tecno2, { avanceTecno2 } from './tecnologia/global1/Global'
@@ -92,6 +93,7 @@ const UNIDADES: Record<string, { Compoñente: ComponentType<{ parada?: string; m
   musica1: { Compoñente: Musica1, avance: avanceMusica1 },
   planeta: { Compoñente: Planeta, avance: avancePlaneta },
   iguales: { Compoñente: Iguales, avance: avanceIguales },
+  mano: { Compoñente: Mano, avance: avanceMano },
   restas: { Compoñente: Restas, avance: avanceRestas },
   electricidad: { Compoñente: Electricidad, avance: avanceElectricidad },
   tecno2: { Compoñente: Tecno2, avance: avanceTecno2 },

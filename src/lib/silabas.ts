@@ -175,3 +175,10 @@ export function fonemas(palabra: string): number {
   }
   return n
 }
+
+export type PorSilabas = 'monosílaba' | 'bisílaba' | 'trisílaba' | 'polisílaba'
+/** Monosílaba (una sílaba), bisílaba (dos), trisílaba (tres) o polisílaba (cuatro o más). */
+export function porSilabas(palabra: string): PorSilabas {
+  const n = silabas(palabra).length
+  return n === 1 ? 'monosílaba' : n === 2 ? 'bisílaba' : n === 3 ? 'trisílaba' : 'polisílaba'
+}

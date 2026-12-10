@@ -145,3 +145,116 @@ export function digrafos(palabra: string): string[] {
   }
   return r
 }
+
+// ——— Castellano, temas 3 y 4 de 3.º: el sonido J, el sonido R fuerte, la letra c y el abecedario ———
+
+const SIN_TILDE: Record<string, string> = { á: 'a', é: 'e', í: 'i', ó: 'o', ú: 'u' }
+const sinTilde = (s: string) => s.replace(/[áéíóú]/g, (c) => SIN_TILDE[c])
+
+export type GrafiaJ = 'j' | 'g'
+export interface HuecoJ {
+  antes: string
+  grafia: GrafiaJ
+  despues: string
+  /** La sílaba del sonido J sin tilde: ja, jo, ju, je, ji, ge o gi. */
+  silaba: string
+}
+
+/** Todos los sonidos J de la palabra: la j, y la g delante de e, i (genio, página). */
+export function huecosJ(palabra: string): HuecoJ[] {
+  const w = palabra.toLowerCase()
+  const r: HuecoJ[] = []
+  for (let i = 0; i < w.length; i++) {
+    const sig = w[i + 1] ?? ''
+    if (w[i] === 'j' || (w[i] === 'g' && E_I.test(sig))) r.push({ antes: palabra.slice(0, i), grafia: w[i] as GrafiaJ, despues: palabra.slice(i + 1), silaba: w[i] + sinTilde(sig) })
+  }
+  return r
+}
+
+export function huecoJ(palabra: string, n = 0): HuecoJ {
+  const h = huecosJ(palabra)[n]
+  if (!h) throw new Error(`«${palabra}» no tiene sonido J`)
+  return h
+}
+
+export const tieneSonJ = (palabra: string) => huecosJ(palabra).length > 0
+export const conHuecoJ = (palabra: string, n = 0) => {
+  const h = huecoJ(palabra, n)
+  return `${h.antes}_${h.despues}`
+}
+/** La regla de la libreta: delante de a, o, u siempre j; delante de e, i, unas veces j y otras g. */
+export const reglaJ = (h: HuecoJ) =>
+  /[eéií]/.test(h.silaba[1] ?? '') ? 'Delante de e, i, el sonido J unas veces se escribe con j y otras con g: hay que aprenderse la palabra.' : 'Delante de a, o, u, el sonido J siempre se escribe con j.'
+/** La misma palabra con la otra letra (jirafa → girafa). Solo tiene sentido delante de e, i. */
+export function cambiaJ(palabra: string, n = 0): string {
+  const h = huecoJ(palabra, n)
+  const otra = h.grafia === 'j' ? 'g' : 'j'
+  const letra = /^[A-ZÁÉÍÓÚ]/.test(palabra[h.antes.length]) ? otra.toUpperCase() : otra
+  return h.antes + letra + h.despues
+}
+
+export type LugarR = 'principio' | 'consonante' | 'vocales'
+export interface HuecoR {
+  antes: string
+  grafia: 'r' | 'rr'
+  despues: string
+  lugar: LugarR
+}
+
+/**
+ * Los sonidos R fuerte de la palabra: la r al principio (roca), la r después de n, l o s (sonrisa, alrededor,
+ * Israel) y la rr entre vocales (tierra). La r entre vocales o detrás de otras consonantes es suave (pera, tren).
+ */
+export function huecosR(palabra: string): HuecoR[] {
+  const w = palabra.toLowerCase()
+  const r: HuecoR[] = []
+  for (let i = 0; i < w.length; i++) {
+    if (w[i] !== 'r') continue
+    if (w[i + 1] === 'r') {
+      r.push({ antes: palabra.slice(0, i), grafia: 'rr', despues: palabra.slice(i + 2), lugar: 'vocales' })
+      i++
+    } else if (i === 0) r.push({ antes: '', grafia: 'r', despues: palabra.slice(1), lugar: 'principio' })
+    else if ('nls'.includes(w[i - 1])) r.push({ antes: palabra.slice(0, i), grafia: 'r', despues: palabra.slice(i + 1), lugar: 'consonante' })
+  }
+  return r
+}
+
+export function huecoR(palabra: string): HuecoR {
+  const h = huecosR(palabra)[0]
+  if (!h) throw new Error(`«${palabra}» no tiene sonido R fuerte`)
+  return h
+}
+export const tieneRFuerte = (palabra: string) => huecosR(palabra).length > 0
+export const conHuecoR = (palabra: string) => {
+  const h = huecoR(palabra)
+  return `${h.antes}_${h.despues}`
+}
+export const reglaR = (l: LugarR) =>
+  l === 'principio' ? 'Al principio de palabra, el sonido R fuerte se escribe con una r.' : l === 'consonante' ? 'Después de consonante (n, l, s), el sonido R fuerte se escribe con una r.' : 'Entre vocales, el sonido R fuerte se escribe con rr.'
+
+/** Qué sonido tiene la c de la palabra: Z delante de e, i (cielo); K delante de a, o, u o de consonante (cumbre). */
+export function sonidoC(palabra: string): 'K' | 'Z' {
+  const w = palabra.toLowerCase()
+  for (let i = 0; i < w.length; i++) if (w[i] === 'c' && w[i + 1] !== 'h') return E_I.test(w[i + 1] ?? '') ? 'Z' : 'K'
+  throw new Error(`«${palabra}» no tiene c`)
+}
+
+/** Las 27 letras del abecedario. */
+export const ABECEDARIO = 'abcdefghijklmnñopqrstuvwxyz'.split('')
+/** Palabras en orden alfabético (como en el diccionario: la ñ va después de la n). */
+export const ordenAlfabetico = (ws: readonly string[]) => [...ws].sort((a, b) => a.localeCompare(b, 'es'))
+
+export const VOCALES = 'aeiouáéíóú'
+export const empiezaPorVocal = (w: string) => VOCALES.includes(w[0].toLowerCase())
+export const terminaEnVocal = (w: string) => VOCALES.includes(w[w.length - 1].toLowerCase())
+
+/** Por qué una palabra tiene más letras que sonidos: la h no suena; qu, gu (ante e, i), rr, ll y ch son un sonido. */
+export function letrasDeMas(palabra: string): string[] {
+  const w = palabra.toLowerCase()
+  const r: string[] = []
+  if (/h/.test(w.replace(/ch/g, ''))) r.push('la h no suena')
+  if (/qu[eéií]/.test(w)) r.push('qu suena como una sola letra')
+  if (/gu[eéií]/.test(w)) r.push('gu suena como una sola letra')
+  for (const d of ['rr', 'll', 'ch']) if (w.includes(d)) r.push(`${d} son dos letras y un solo sonido`)
+  return r
+}
